@@ -2,6 +2,7 @@
    JavaScript ES2017 puro, compatível com Safari 12 (iOS 12.5). */
 (function () {
   'use strict';
+  var VERSION = '5';
 
   // ---------- Utilidades ----------
   var $ = function (id) { return document.getElementById(id); };
@@ -359,7 +360,8 @@
 
   // ---------- Spotify (Web API + PKCE) ----------
   var SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
-  var redirectUri = location.origin + location.pathname.replace(/index\.html$/, '');
+  var basePath = /\/[^\/.]+$/.test(location.pathname) ? location.pathname + '/' : location.pathname.replace(/[^\/]*$/, '');
+  var redirectUri = location.origin + basePath;
   var tok = { access: store('sp_access'), refresh: store('sp_refresh'), exp: +(store('sp_exp') || 0) };
   var pb = null, pbAt = 0, pollT = 0, demo = null;
 
