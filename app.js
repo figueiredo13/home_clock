@@ -29,7 +29,7 @@
 
   // ---------- Configuração ----------
   var cfg = {
-    client: store('client') || '',
+    client: store('client') || 'a4d8fa0ad76e49ed87ca072bb433e379',
     city: store('city') || 'São Paulo',
     lat: store('lat') || '-23.55',
     lon: store('lon') || '-46.63',
@@ -49,15 +49,18 @@
     var vw = window.innerWidth, vh = window.innerHeight;
     orient = vh > vw ? 'port' : 'land';
     var W = orient === 'land' ? 1024 : 768, H = orient === 'land' ? 768 : 1024;
-    scale = Math.min(vw / W, vh / H);
+    // No app da Tela de Início a barra do iOS fica translúcida por cima: reserva 20 pt no topo.
+    var top = window.navigator.standalone ? 20 : 0;
+    scale = Math.min(vw / W, (vh - top) / H);
     stage.style.width = W + 'px'; stage.style.height = H + 'px';
-    var x = Math.round((vw - W * scale) / 2), y = Math.round((vh - H * scale) / 2);
+    var x = Math.round((vw - W * scale) / 2), y = top + Math.round((vh - top - H * scale) / 2);
     var tf = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
     stage.style.webkitTransform = tf; stage.style.transform = tf;
     stage.classList.toggle('land', orient === 'land');
     stage.classList.toggle('port', orient === 'port');
     document.body.style.background = getComputedStyle(stage).getPropertyValue('--outer') || '#0A0A09';
     buildTape();
+    fitDigits();
   }
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', function () { setTimeout(layout, 300); });
@@ -69,6 +72,18 @@
   if (window.navigator.standalone) stage.classList.add('standalone');
 
   // ---------- Relógio flip ----------
+  // Tamanho dos dígitos calculado pelo espaço de cada placa (Inter Tight 500, tnum, -0.05em).
+  // Par mais largo = 1.14em, altura do dígito = 0.74em.
+  var PLATES = {
+    'land-active': [439, 408], 'land-rest': [471, 624],
+    'port-active': [636, 287], 'port-rest': [700, 417]
+  };
+  function fitDigits() {
+    var d = PLATES[orient + '-' + (typeof mode === 'string' ? mode : 'active')];
+    var fs = Math.floor(Math.min(d[0] * 0.95 / 1.14, d[1] * 0.80 / 0.74));
+    $('plH').style.fontSize = fs + 'px'; $('plM').style.fontSize = fs + 'px';
+  }
+
   function makePlate(el) {
     el.innerHTML = '<div class="half t"><span></span></div><div class="half b"><span></span></div>' +
       '<div class="leaf t"><span></span></div><div class="leaf b"><span></span></div>' +
@@ -131,6 +146,7 @@
     stage.classList.toggle('st-active', m === 'active');
     stage.classList.toggle('st-rest', m === 'rest');
     closePop();
+    fitDigits();
     if (m === 'active') resetIdle();
     pixelShift();
     schedulePoll(300);
@@ -189,7 +205,10 @@
   });
 
   // ---------- Tela cheia ----------
+  var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('bFull').addEventListener('click', function () {
+    // No iPad o fullscreen do Safari mantém a barra de status e um botão X. O modo certo é o app da Tela de Início.
+    if (IOS) { fsHint(); return; }
     var el = document.documentElement;
     var req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
     var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
@@ -198,7 +217,7 @@
       try { var r = req.call(el); if (r && r.catch) r.catch(fsHint); } catch (e) { fsHint(); }
     } else fsHint();
   });
-  function fsHint() { toast('Para tela cheia no iPad: toque em Compartilhar e depois em "Adicionar à Tela de Início". Abra pelo ícone.', 6000); }
+  function fsHint() { toast('Para tela cheia de verdade: toque em Compartilhar › Adicionar à Tela de Início e abra pelo ícone. O modo tela cheia do Safari mantém a barra do iPad e o botão X.', 8000); }
 
   // ---------- Tambor de brilho ----------
   var UNIT = 4, bVal = 100, drumH = 0;
@@ -543,6 +562,11 @@
   $('bNext').addEventListener('click', function () { act('POST', '/me/player/next'); });
   $('bPrev').addEventListener('click', function () { act('POST', '/me/player/previous'); });
   $('pConnect').addEventListener('click', spLogin);
+  $('bOpenSp').addEventListener('click', function () {
+    closePop();
+    schedulePoll(1500);
+    location.href = 'spotify:';
+  });
 
   // Saídas de áudio
   function closePop() { $('devPop').classList.remove('on'); }
@@ -642,6 +666,34 @@
       .catch(function () { toast('A chave não funcionou. Gere uma nova no Safari.'); });
   });
 
+  // ---------- Indicadores: Wi-Fi e bateria ----------
+  var sysEls = document.querySelectorAll('.sys');
+  function sysSet(cls, on) { for (var i = 0; i < sysEls.length; i++) sysEls[i].classList.toggle(cls, on); }
+  function netState(s) { sysSet('off', s === 'off'); sysSet('weak', s === 'weak'); }
+  function probe() {
+    if (!navigator.onLine) { netState('off'); return; }
+    var t0 = Date.now(), done = false;
+    var to = setTimeout(function () { if (!done) { done = true; netState('off'); } }, 6000);
+    fetch('assets/apple-touch-icon.png?p=' + t0, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      if (done) return; done = true; clearTimeout(to);
+      netState(!r.ok ? 'off' : (Date.now() - t0 > 1500 ? 'weak' : 'on'));
+    }).catch(function () { if (!done) { done = true; clearTimeout(to); netState('off'); } });
+  }
+  window.addEventListener('online', probe);
+  window.addEventListener('offline', function () { netState('off'); });
+  setInterval(probe, 60000);
+  // A Battery API não existe no Safari: o ícone só aparece em navegadores que a oferecem.
+  if (navigator.getBattery) {
+    navigator.getBattery().then(function (b) {
+      function upd() {
+        sysSet('hasBat', true); sysSet('chg', b.charging); sysSet('low', !b.charging && b.level < 0.2);
+        var w = Math.max(2, Math.round(18 * b.level)), f = document.querySelectorAll('.bfill');
+        for (var i = 0; i < f.length; i++) f[i].setAttribute('width', w);
+      }
+      upd(); b.addEventListener('chargingchange', upd); b.addEventListener('levelchange', upd);
+    }).catch(function () {});
+  }
+
   // ---------- Início ----------
   layout();
   applyTheme(cfg.theme);
@@ -649,6 +701,7 @@
   tick(); setInterval(tick, 1000);
   if (Q.state === 'rest') setMode('rest'); else resetIdle();
   loadWeather();
+  probe();
   handleCallback().then(poll);
   if (cfg.cam) camStart();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); loadWeather(); } });

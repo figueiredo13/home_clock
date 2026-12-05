@@ -1,27 +1,28 @@
 /* Phase — smart dashboard para iPad mini 3 (Safari 12)
    Regras de compatibilidade: sem flex gap, sem inset, sem clamp/min/max, prefixos -webkit- onde necessário. */
 
+@font-face{font-family:"Inter Tight";src:url(assets/fonts/InterTight-latin.woff2) format("woff2");font-weight:100 900;font-style:normal}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0)}
 html,body{width:100%;height:100%;overflow:hidden;background:#0A0A09}
-body{font-family:"Helvetica Neue",Helvetica,"Liberation Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{font-family:"Inter Tight","Helvetica Neue",Helvetica,"Liberation Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;outline:none}
 button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 
 /* ---------- Paletas ---------- */
 #stage{
-  --outer:#0A0A09;--house1:#1A1A18;--house2:#121211;--rim1:#3A3A37;--rim2:#262624;
+  --outer:#171716;--house1:#171716;--house2:#121211;--rim1:#3A3A37;--rim2:#262624;
   --win:#050505;--pl1:#232322;--pl2:#1B1B1A;--pl3:#1C1C1B;--pl4:#151514;--digit:#DAD8D2;--pin:#3E3E3B;--axle:#2A2A28;
   --card:#161615;--cardline:#262624;--text:#E6E3DC;--text2:#A9A59D;--label:#8C8880;
   --playbg:#E6E3DC;--playfg:#121211;--logo:#C9C4BA;--red:#E4572E;--tgline:#3A3936;--tgon:#2C2B29;--track:#2C2B29;--bar:#A9A59D;
   --tick:#4A4945;--tickm:#77746E;--ticklab:#8C8880;
 }
 #stage.light{
-  --outer:#CFCBC3;--house1:#EFEDE8;--house2:#E4E1DA;--rim1:#FFFFFF;--rim2:#C9C5BD;
+  --outer:#ECEAE5;--house1:#ECEAE5;--house2:#E4E1DA;--rim1:#FFFFFF;--rim2:#C9C5BD;
   --card:#F8F7F3;--cardline:#DAD6CE;--text:#1C1C1A;--text2:#5E5A53;--label:#77736C;
   --playbg:#1C1C1A;--playfg:#F8F7F3;--logo:#3A3936;--tgline:#CFCBC3;--tgon:#FFFFFF;--track:#DAD6CE;--bar:#5E5A53;
 }
 #stage.night{
-  --outer:#060605;--house1:#0E0D0B;--house2:#0A0908;--rim1:#24211C;--rim2:#191714;
+  --outer:#0B0A09;--house1:#0B0A09;--house2:#0A0908;--rim1:#24211C;--rim2:#191714;
   --pl1:#191715;--pl2:#141210;--pl3:#14120F;--pl4:#0F0E0C;--digit:#E9A24A;--pin:#2B2620;--axle:#211D18;
   --card:#110F0D;--cardline:#221E19;--text:#E9DCC6;--text2:#A68459;--label:#8A6F4C;
   --playbg:#E9DCC6;--playfg:#0E0D0B;--logo:#A68459;--tgline:#2A241D;--tgon:#221E19;--track:#2A241D;--bar:#A68459;
@@ -31,9 +32,8 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 /* ---------- Palco escalável ---------- */
 #stage{position:absolute;left:0;top:0;width:1024px;height:768px;background:var(--outer);color:var(--text);
   -webkit-transform-origin:0 0;transform-origin:0 0;transition:background-color 2s ease;overflow:hidden}
-#house{position:absolute;left:14px;top:14px;right:14px;bottom:14px;border-radius:26px;
-  background:linear-gradient(180deg,var(--house1),var(--house2));
-  box-shadow:inset 0 0 0 1.5px var(--rim1),inset 0 0 0 5px var(--house2),inset 0 0 0 6px var(--rim2);
+#house{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:0;
+  background:var(--house1);
   transition:background 2s ease}
 #house > *{position:absolute}
 .lab{font-size:12px;letter-spacing:1.8px;font-weight:700;color:var(--label);white-space:nowrap;text-transform:uppercase}
@@ -53,8 +53,8 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 .st-rest #wake{display:block}
 
 /* ---------- Topbar ---------- */
-#topbar{left:30px;right:30px;top:22px;height:36px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:3}
-.tlogo{width:28px;height:24px;opacity:.6;margin-right:14px}
+#topbar{left:20px;right:20px;top:10px;height:44px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:3}
+.tlogo{width:24px;height:21px;opacity:.6;margin-right:16px;position:relative;top:-1px}
 .dlong{font-size:13px;color:var(--text2)}
 .tright{margin-left:auto;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 .icon{width:44px;height:44px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;color:var(--label)}
@@ -66,23 +66,19 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 /* ---------- Relógio Phase 2 ---------- */
 #clock{background:var(--win);border-radius:14px;box-shadow:inset 0 2px 10px rgba(0,0,0,.9),inset 0 0 0 1px #1d1d1b;
   transition:left .6s cubic-bezier(.2,.7,.2,1),top .6s cubic-bezier(.2,.7,.2,1),width .6s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1);z-index:2}
-.land.st-active #clock{left:28px;top:70px;width:866px;height:376px}
-.land.st-rest #clock{left:28px;top:28px;width:940px;height:600px}
-.port.st-active #clock{left:28px;top:70px;width:612px;height:600px}
-.port.st-rest #clock{left:28px;top:28px;width:684px;height:836px}
+.land.st-active #clock{left:20px;top:60px;width:920px;height:432px}
+.land.st-rest #clock{left:20px;top:20px;width:984px;height:648px}
+.port.st-active #clock{left:20px;top:60px;width:664px;height:620px}
+.port.st-rest #clock{left:20px;top:20px;width:728px;height:880px}
 
-.plate{position:absolute;color:var(--digit);font-weight:400;letter-spacing:-.02em;
+.plate{position:absolute;color:var(--digit);font-family:"Inter Tight","Helvetica Neue",sans-serif;font-weight:500;letter-spacing:-.05em;text-indent:-.05em;font-variant-numeric:tabular-nums;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum";
   -webkit-perspective:1400px;perspective:1400px;transition:font-size .6s cubic-bezier(.2,.7,.2,1),color 2s ease}
-.land .plate{top:14px;height:calc(100% - 28px);width:calc(50% - 25px)}
-.land #plH{left:14px}
-.land #plM{left:calc(50% + 11px)}
+.land .plate{top:12px;height:calc(100% - 24px);width:calc(50% - 21px)}
+.land #plH{left:12px}
+.land #plM{left:calc(50% + 9px)}
 .port .plate{left:14px;width:calc(100% - 28px);height:calc(50% - 23px)}
 .port #plH{top:14px}
 .port #plM{top:calc(50% + 9px)}
-.land.st-active .plate{font-size:250px}
-.land.st-rest .plate{font-size:300px}
-.port.st-active .plate{font-size:225px}
-.port.st-rest .plate{font-size:320px}
 
 .half,.leaf{position:absolute;left:0;right:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .half.t,.leaf.t{top:0;height:calc(50% - 1px);border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,var(--pl1),var(--pl2))}
@@ -104,22 +100,22 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 @keyframes fBot{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 .pin{position:absolute;top:0;width:3px;height:16px;background:var(--pin);border-radius:0 0 2px 2px;z-index:3}
 .port .pin{height:12px}
-.axle{position:absolute;height:12px;background:var(--axle);border-radius:3px;top:calc(50% - 6px);left:calc(50% - 15px);width:30px;z-index:3}
+.axle{position:absolute;height:12px;background:var(--axle);border-radius:3px;top:calc(50% - 6px);left:calc(50% - 13px);width:26px;z-index:3}
 .port .axle{display:none}
 
 /* ---------- Tambor de brilho ---------- */
 #drum{background:var(--win);border-radius:10px;box-shadow:inset 0 0 0 1px #1d1d1b;overflow:hidden;cursor:ns-resize;z-index:2}
-.land #drum{left:906px;top:70px;width:62px;height:376px}
-.port #drum{left:652px;top:70px;width:60px;height:600px}
+.land #drum{left:952px;top:60px;width:52px;height:432px}
+.port #drum{left:696px;top:60px;width:52px;height:620px}
 #tape{position:absolute;left:0;right:0;top:0;transition:-webkit-transform .25s ease-out,transform .25s ease-out}
 #drum.drag #tape{transition:none}
-.tk{position:absolute;left:10px;height:1px;width:10px;background:var(--tick)}
-.tk.m{width:18px;background:var(--tickm)}
-.tkl{position:absolute;right:10px;font-size:12px;color:var(--ticklab);line-height:14px;margin-top:-7px}
-.ptr{position:absolute;left:4px;top:50%;margin-top:-6px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid var(--red)}
+.tk{position:absolute;left:8px;height:1px;width:7px;background:var(--tick)}
+.tk.m{width:12px;background:var(--tickm)}
+.tkl{position:absolute;right:6px;font-size:11px;color:var(--ticklab);line-height:14px;margin-top:-7px}
+.ptr{position:absolute;left:2px;top:50%;margin-top:-6px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid var(--red)}
 .fade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,var(--win) 0%,rgba(5,5,5,0) 26%,rgba(5,5,5,0) 74%,var(--win) 100%);pointer-events:none}
 #drumLab{width:62px;text-align:center;font-size:10px;letter-spacing:1px}
-.land #drumLab{left:906px;top:452px}
+.land #drumLab{display:none}
 .port #drumLab{display:none}
 
 /* ---------- Cards ---------- */
@@ -127,8 +123,8 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 .st-rest .card{transition:background-color 2s ease,opacity .4s ease,-webkit-transform .4s ease,transform .4s ease,visibility 0s linear .4s}
 
 /* Clima */
-.land #weather{left:28px;top:476px;width:388px;height:240px}
-.port #weather{left:28px;top:686px;width:684px;height:110px}
+.land #weather{left:20px;top:508px;width:400px;height:240px}
+.port #weather{left:20px;top:696px;width:728px;height:120px}
 .wtop{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center}
 .wrain{font-size:14px;color:var(--text2);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 .wrain svg{margin-right:5px}
@@ -155,8 +151,8 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 .port .wh:nth-child(4){display:none}
 
 /* Player */
-.land #player{left:428px;top:476px;width:540px;height:240px}
-.port #player{left:28px;top:808px;width:684px;height:160px}
+.land #player{left:432px;top:508px;width:572px;height:240px}
+.port #player{left:20px;top:828px;width:728px;height:176px}
 #player{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 .art{width:150px;height:150px;-webkit-flex:none;flex:none;border-radius:6px;overflow:hidden;margin-right:20px;
   background:linear-gradient(180deg,#2a2622 0%,#3b2a20 45%,#E35A1C 46%,#E35A1C 52%,#2a2622 53%,#141413 100%)}
@@ -187,10 +183,10 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 #player.idle .prog{visibility:hidden}
 
 /* ---------- Faixa de repouso ---------- */
-#strip{left:30px;right:30px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:3;color:var(--text2)}
-.land #strip{top:640px;height:76px}
-.port #strip{top:880px;height:92px}
-.slogo{width:26px;height:22px;opacity:.5;margin-right:22px}
+#strip{left:24px;right:24px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:3;color:var(--text2)}
+.land #strip{top:676px;height:80px}
+.port #strip{top:908px;height:104px}
+.slogo{width:24px;height:21px;opacity:.55;margin-right:16px;-webkit-flex:none;flex:none;position:relative;top:-1px}
 .sdate{font-size:14px;letter-spacing:1.8px;color:var(--text2)}
 .sdiv{width:1px;height:18px;background:var(--rim2);margin:0 16px}
 .sicon{width:28px;height:28px;margin-right:10px;color:var(--text2)}
@@ -218,14 +214,16 @@ button:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
 
 /* ---------- Popover de dispositivos ---------- */
 #devPop{display:none;z-index:15;width:340px;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--cardline),0 18px 40px rgba(0,0,0,.45);padding:18px}
-.land #devPop{left:448px;top:200px}
-.port #devPop{left:60px;top:520px}
+.land #devPop{left:460px;top:236px}
+.port #devPop{left:60px;top:560px}
 #devPop.on{display:block}
 #devList{margin-top:10px}
 .dItem{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;height:52px;padding:0 8px;border-radius:8px;font-size:16px;color:var(--text);text-align:left}
 .dItem.on{background:var(--tgon)}
 .dItem small{margin-left:auto;font-size:12px;color:var(--label)}
 .devNote{font-size:12px;line-height:1.45;margin-top:12px}
+.openSp{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;width:100%;height:46px;margin-top:12px;border-radius:23px;box-shadow:inset 0 0 0 1px var(--tgline);color:var(--text);font-weight:700;font-size:14px}
+.openSp .spot{margin-right:10px}
 
 /* ---------- Ajustes ---------- */
 #sheet{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:none;z-index:30;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
@@ -263,3 +261,19 @@ details p{font-size:13px;line-height:1.45;margin:6px 0 10px}
 
 /* Deslocamento anti-retenção no modo ambiente */
 #house{transition:background 2s ease,-webkit-transform 4s ease,transform 4s ease}
+
+/* Indicadores de sistema */
+.sys{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:var(--label);-webkit-flex:none;flex:none}
+.sys i{display:block;font-style:normal;margin-left:12px;line-height:0}
+.sys i:first-child{margin-left:0}
+.sys .bat{display:none}
+.sys.hasBat .bat{display:block}
+.sys .w-off,.sys .w-weak{display:none}
+.sys.off .w-on,.sys.weak .w-on{display:none}
+.sys.off .w-off{display:block}
+.sys.weak .w-weak{display:block}
+.sys .bolt{display:none}
+.sys.chg .bolt{display:inline}
+.sys.low .bfill{fill:var(--red)}
+.tsys{margin-right:14px}
+.ssys{margin-left:22px}

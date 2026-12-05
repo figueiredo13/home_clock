@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Phase">
 <meta name="theme-color" content="#0A0A09">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,6 +21,7 @@
       <div class="logo tlogo"></div>
       <span id="dateLong" class="lab dlong"></span>
       <div class="tright">
+        <div class="sys tsys"><i class="wifi"><svg class="w-on" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0M9 13.5a5 5 0 0 1 6 0"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor" stroke="none"/></svg><svg class="w-weak" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0" opacity=".3"/><path d="M9 13.5a5 5 0 0 1 6 0"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor" stroke="none"/></svg><svg class="w-off" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0M9 13.5a5 5 0 0 1 6 0" opacity=".3"/><path d="M4 1l16 16" stroke="#E4572E"/></svg></i><i class="bat"><svg width="28" height="14" viewBox="0 0 28 14" fill="none"><rect x="1" y="1" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><rect x="24.5" y="4.5" width="2" height="5" rx="1" fill="currentColor"/><rect class="bfill" x="3" y="3" width="18" height="8" rx="1.5" fill="currentColor"/><path class="bolt" d="M13.5 2.2 8.8 7.6h3.4l-1.7 4.2 4.7-5.4h-3.4z" fill="var(--house1)" stroke="var(--house1)" stroke-width=".6"/></svg></i></div>
         <button type="button" id="bSettings" class="icon" aria-label="Ajustes">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
         </button>
@@ -96,13 +98,15 @@
         <div class="smeta"><div id="sTitle" class="stitle"></div><div id="sArtist" class="sartist tx2"></div></div>
         <span id="sEq" class="eq"><i></i><i></i><i></i><i></i></span>
       </div>
+      <div class="sys ssys"><i class="wifi"><svg class="w-on" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0M9 13.5a5 5 0 0 1 6 0"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor" stroke="none"/></svg><svg class="w-weak" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0" opacity=".3"/><path d="M9 13.5a5 5 0 0 1 6 0"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor" stroke="none"/></svg><svg class="w-off" width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0M9 13.5a5 5 0 0 1 6 0" opacity=".3"/><path d="M4 1l16 16" stroke="#E4572E"/></svg></i><i class="bat"><svg width="28" height="14" viewBox="0 0 28 14" fill="none"><rect x="1" y="1" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><rect x="24.5" y="4.5" width="2" height="5" rx="1" fill="currentColor"/><rect class="bfill" x="3" y="3" width="18" height="8" rx="1.5" fill="currentColor"/><path class="bolt" d="M13.5 2.2 8.8 7.6h3.4l-1.7 4.2 4.7-5.4h-3.4z" fill="var(--house1)" stroke="var(--house1)" stroke-width=".6"/></svg></i></div>
     </div>
 
     <!-- Popover de dispositivos -->
     <div id="devPop">
       <div class="lab">SAÍDA DE ÁUDIO</div>
       <div id="devList"></div>
-      <p class="tx2 devNote">Grupos do Google Home só aparecem depois de iniciados uma vez pelo app do Spotify no celular.</p>
+      <p class="tx2 devNote">O grupo do Google Home não aparece na lista? Abra o Spotify aqui no iPad, toque no ícone de dispositivos e escolha o grupo uma vez. Depois volte para cá e o painel assume o controle.</p>
+      <button type="button" id="bOpenSp" class="openSp"><span class="spot"></span>Abrir Spotify no iPad</button>
     </div>
 
   </div>
