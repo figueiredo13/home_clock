@@ -2,7 +2,7 @@
    JavaScript ES2017 puro, compatível com Safari 12 (iOS 12.5). */
 (function () {
   'use strict';
-  var VERSION = '5';
+  var VERSION = '7';
 
   // ---------- Utilidades ----------
   var $ = function (id) { return document.getElementById(id); };
@@ -46,12 +46,28 @@
 
   // ---------- Palco escalável e orientação ----------
   var scale = 1, orient = 'land';
+  // No iOS 12, ao girar o app da Tela de Início, innerWidth/innerHeight chegam desatualizados.
+  // A orientação real vem de window.orientation + screen, que são confiáveis.
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  var statusGap = 0; // quanto a viewport perde para a barra do iOS (0 ou 20)
+  function viewport() {
+    var iw = window.innerWidth, ih = window.innerHeight, o = window.orientation;
+    if (IS_IOS && typeof o === 'number' && screen.width && screen.height) {
+      var land = Math.abs(o) === 90;
+      var sMin = Math.min(screen.width, screen.height), sMax = Math.max(screen.width, screen.height);
+      var fw = land ? sMax : sMin, fh = land ? sMin : sMax;
+      var stale = ((iw > ih) !== land) || Math.abs(iw - fw) > 2;
+      if (!stale) { statusGap = Math.max(0, fh - ih); return { w: iw, h: ih, full: fh }; }
+      return { w: fw, h: fh - statusGap, full: fh };
+    }
+    return { w: iw, h: ih, full: ih };
+  }
   function layout() {
-    var vw = window.innerWidth, vh = window.innerHeight;
+    var v = viewport(), vw = v.w, vh = v.h;
     orient = vh > vw ? 'port' : 'land';
     var W = orient === 'land' ? 1024 : 768, H = orient === 'land' ? 768 : 1024;
-    // No app da Tela de Início a barra do iOS fica translúcida por cima: reserva 20 pt no topo.
-    var top = window.navigator.standalone ? 20 : 0;
+    // Só reserva 20 pt se a página ocupa a tela toda por baixo da barra do iOS.
+    var top = (window.navigator.standalone && vh >= v.full - 1) ? 20 : 0;
     scale = Math.min(vw / W, (vh - top) / H);
     stage.style.width = W + 'px'; stage.style.height = H + 'px';
     var x = Math.round((vw - W * scale) / 2), y = top + Math.round((vh - top - H * scale) / 2);
@@ -64,7 +80,9 @@
     fitDigits();
   }
   window.addEventListener('resize', layout);
-  window.addEventListener('orientationchange', function () { setTimeout(layout, 300); });
+  window.addEventListener('orientationchange', function () {
+    layout(); [80, 300, 700, 1200].forEach(function (t) { setTimeout(layout, t); });
+  });
   // Impede rolagem elástica
   document.addEventListener('touchmove', function (e) {
     if (!e.target.closest || !e.target.closest('.shBody')) e.preventDefault();
@@ -155,7 +173,7 @@
   function resetIdle() {
     clearTimeout(idleT);
     if (cfg.idle > 0 && Q.state !== 'active') idleT = setTimeout(function () {
-      if (!$('sheet').classList.contains('on')) setMode('rest'); else resetIdle();
+      if (!$('sheet').classList.contains('on') && !$('pair').classList.contains('on')) setMode('rest'); else resetIdle();
     }, cfg.idle * 1000);
   }
   ['touchstart', 'mousedown'].forEach(function (ev) {
@@ -333,6 +351,7 @@
   }
   function renderWeather(j) {
     var c = j.current || {}, dl = j.daily || {}, hr = j.hourly || {};
+    if (typeof c.temperature_2m !== 'number' || !dl.temperature_2m_max) { $('wCond').textContent = 'Sem dados'; setTimeout(loadWeather, 120000); return; }
     sun.rise = parseLocal(dl.sunrise && dl.sunrise[0]);
     sun.set = parseLocal(dl.sunset && dl.sunset[0]);
     var w = wmo(c.weather_code, c.is_day === 1);
@@ -416,8 +435,12 @@
   }
   function form(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
 
-  function spLogin() {
+  var STANDALONE = !!window.navigator.standalone;
+  function spLogin(pairMode) {
     if (!cfg.client) { toast('Cole o Client ID do seu app do Spotify nos ajustes.'); openSheet(); return; }
+    // No app da Tela de Início do iOS 12 o login não volta para o app: usa o pareamento pelo Safari.
+    if (STANDALONE) { openPair('app'); return; }
+    store('sp_pair', pairMode === true ? '1' : null);
     var verifier = randStr(64), state = randStr(16);
     store('sp_verifier', verifier); store('sp_state', state);
     sha256(verifier).then(function (h) {
@@ -443,7 +466,16 @@
     if (Q.error) { toast('Login do Spotify cancelado.'); return Promise.resolve(); }
     if (Q.state !== store('sp_state')) { toast('Falha de segurança no retorno do login. Tente de novo.'); return Promise.resolve(); }
     return tokenReq({ grant_type: 'authorization_code', code: Q.code, redirect_uri: redirectUri, client_id: cfg.client, code_verifier: store('sp_verifier') })
-      .then(function (j) { saveTok(j); toast('Spotify conectado.'); })
+      .then(function (j) {
+        if (store('sp_pair') === '1') {
+          // Modo pareamento: o Safari só entrega o código e não guarda nem usa o token,
+          // para não girar o refresh token que o app vai usar.
+          store('sp_pair', null);
+          openPair('safari', j.refresh_token);
+          return;
+        }
+        saveTok(j); toast('Spotify conectado.');
+      })
       .catch(function (e) { toast('Erro ao conectar: ' + e.message, 6000); });
   }
   var refreshing = null;
@@ -563,7 +595,53 @@
   });
   $('bNext').addEventListener('click', function () { act('POST', '/me/player/next'); });
   $('bPrev').addEventListener('click', function () { act('POST', '/me/player/previous'); });
-  $('pConnect').addEventListener('click', spLogin);
+  $('pConnect').addEventListener('click', function () { spLogin(); });
+
+  // ---------- Pareamento ----------
+  function openPair(kind, code) {
+    var p = $('pair');
+    p.className = 'on ' + kind;
+    $('pMsg').textContent = ''; $('pMsg').className = 'tx2 pMsg';
+    if (kind === 'app') $('pCode').value = '';
+    if (kind === 'safari') $('pOut').value = code || '';
+    clearTimeout(idleT);
+  }
+  function closePair() { $('pair').className = ''; resetIdle(); }
+  $('pClose').addEventListener('click', closePair);
+  $('pOpen').addEventListener('click', function () {
+    // Em app da Tela de Início, target _blank abre no Safari de verdade.
+    var a = document.createElement('a');
+    a.href = redirectUri + '?pair=1'; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+  function tryCode() {
+    var raw = $('pCode').value.replace(/\s/g, ''), m = $('pMsg');
+    if (!raw) return;
+    var parts = raw.split('|'), rt = parts[parts.length - 1], cid = parts.length > 1 ? parts[0] : cfg.client;
+    if (rt.length < 40) { m.textContent = 'Código incompleto. Copie de novo no Safari.'; m.className = 'tx2 pMsg err'; return; }
+    m.textContent = 'Conectando…'; m.className = 'tx2 pMsg';
+    cfg.client = cid; store('client', cid);
+    tok = { access: null, refresh: rt, exp: 0 }; store('sp_refresh', rt);
+    getToken().then(function () {
+      m.textContent = 'Conectado.'; toast('Spotify conectado.');
+      setTimeout(closePair, 700); poll();
+    }).catch(function () {
+      tok = { access: null, refresh: null, exp: 0 }; store('sp_refresh', null);
+      m.textContent = 'O código não funcionou. Gere um novo no Safari e cole de novo.'; m.className = 'tx2 pMsg err';
+    });
+  }
+  $('pCode').addEventListener('input', function () { setTimeout(tryCode, 50); });
+  $('pCode').addEventListener('change', tryCode);
+  $('pCopy').addEventListener('click', function () {
+    var t = $('pOut'), ok = false;
+    t.removeAttribute('readonly'); t.focus();
+    t.setSelectionRange(0, t.value.length);
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    t.blur();
+    $('pMsg2').textContent = ok
+      ? 'Copiado. Abra o app pelo ícone da Tela de Início e cole no campo de conexão.'
+      : 'Não deu para copiar sozinho. Toque e segure o código, escolha Selecionar Tudo e depois Copiar.';
+  });
   $('bOpenSp').addEventListener('click', function () {
     closePop();
     schedulePoll(1500);
@@ -652,7 +730,7 @@
   $('bClose').addEventListener('click', closeSheet);
   $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeSheet(); });
   $('bConnect').addEventListener('click', function () {
-    cfg.client = $('iClient').value.replace(/\s/g, ''); store('client', cfg.client); spLogin();
+    cfg.client = $('iClient').value.replace(/\s/g, ''); store('client', cfg.client); $('sheet').classList.remove('on'); spLogin();
   });
   $('bDisconnect').addEventListener('click', function () { spLogout(); $('spStatus').textContent = 'Desconectado'; });
   $('bShowKey').addEventListener('click', function () {
@@ -704,7 +782,23 @@
   if (Q.state === 'rest') setMode('rest'); else resetIdle();
   loadWeather();
   probe();
+  if (Q.pair === '1' && !Q.code && !STANDALONE) { history.replaceState(null, '', redirectUri); spLogin(true); }
   handleCallback().then(poll);
   if (cfg.cam) camStart();
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); loadWeather(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); loadWeather(); checkUpdate(); } });
+
+  // ---------- Atualização automática ----------
+  // O app da Tela de Início guarda o HTML em cache. Compara com version.json e recarrega por um endereço novo.
+  function freshReload() { location.replace(redirectUri + '?r=' + Date.now()); }
+  function checkUpdate() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.v || String(j.v) === VERSION) return;
+      if ($('sheet').classList.contains('on') || $('pair').classList.contains('on')) return;
+      freshReload();
+    }).catch(function () {});
+  }
+  setInterval(checkUpdate, 10 * 60000);
+  setTimeout(checkUpdate, 5000);
+  $('bUpdate').addEventListener('click', freshReload);
+  if (Q.r) history.replaceState(null, '', redirectUri);
 })();

@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0A0A09">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="stage" class="land st-active">
@@ -120,7 +120,7 @@
   <!-- Ajustes -->
   <div id="sheet">
     <div class="sheetIn">
-      <div class="shHead"><span class="lab">AJUSTES · v5</span><button type="button" id="bClose" class="icon" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="shHead"><span class="lab">AJUSTES · v7</span><button type="button" id="bClose" class="icon" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="shBody">
         <section>
           <h3>Spotify</h3>
@@ -152,15 +152,35 @@
           </div>
           <label class="chk"><input id="iCam" type="checkbox"> Brilho automático pela câmera <small>(só funciona no Safari em aba, não no app da Tela de Início)</small></label>
           <label class="chk"><input id="iDemo" type="checkbox"> Modo demonstração do player</label>
+          <div class="row"><button type="button" id="bUpdate" class="btnS">Atualizar app agora</button></div>
         </section>
       </div>
     </div>
   </div>
 
+  <div id="pair">
+    <div class="pairIn">
+      <div class="shHead"><span class="lab">CONECTAR SPOTIFY</span><button type="button" id="pClose" class="icon" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="pairBody" id="pairApp">
+        <p class="pStep"><b>1</b><span>Toque abaixo para abrir o login no Safari.</span></p>
+        <button type="button" id="pOpen" class="btnP pBig">Abrir login no Safari</button>
+        <p class="pStep"><b>2</b><span>Entre no Spotify. No fim, toque em <em>Copiar código</em>.</span></p>
+        <p class="pStep"><b>3</b><span>Volte para este app, toque e segure o campo abaixo e escolha <em>Colar</em>.</span></p>
+        <input id="pCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Cole o código aqui">
+        <p id="pMsg" class="tx2 pMsg" aria-live="polite"></p>
+      </div>
+      <div class="pairBody" id="pairSafari">
+        <p class="pStep"><b>✓</b><span>Login feito. Agora leve o código para o app da Tela de Início.</span></p>
+        <textarea id="pOut" rows="3" spellcheck="false"></textarea>
+        <button type="button" id="pCopy" class="btnP pBig">Copiar código</button>
+        <p id="pMsg2" class="tx2 pMsg" aria-live="polite">Depois de copiar, abra o app pelo ícone e cole o código no campo de conexão.</p>
+      </div>
+    </div>
+  </div>
   <div id="dim"></div>
   <div id="toast"></div>
 </div>
 <video id="camVid" playsinline muted style="display:none"></video>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

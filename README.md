@@ -32,6 +32,10 @@ Para testar sem Spotify, abra `https://SEU-USUARIO.github.io/phase/?demo=1`.
 
 Use sempre o app da Tela de Início. O botão de tela cheia do Safari no iPad mantém a barra de status e coloca um X por cima do painel. No app da Tela de Início não aparece X nem barra do Safari. A barra de status do iOS (hora, Wi-Fi, bateria) continua visível, porque nenhuma página web consegue escondê-la no iOS. Ela fica translúcida por cima de uma faixa de 20 pt que o painel deixa livre na mesma cor do fundo. Se você já tinha adicionado o ícone, remova e adicione de novo para pegar a configuração nova.
 
+## Atualizações
+
+O app confere o arquivo `version.json` ao abrir e a cada 10 minutos. Quando o número muda, ele recarrega sozinho com os arquivos novos, sem perder a conexão do Spotify. Ao publicar uma versão, aumente o número em `version.json` e no `VERSION` do `app.js`. Também dá para forçar em Ajustes › Atualizar app agora.
+
 ## Indicadores
 
 O ícone de Wi-Fi mostra três estados: conectado, conexão lenta (resposta acima de 1,5 s) e sem internet. Ele testa a conexão a cada minuto. O ícone de bateria usa a Battery API, que o Safari não oferece; no iPad ele fica oculto e a bateria aparece só na barra do sistema.
